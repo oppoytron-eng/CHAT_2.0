@@ -38,19 +38,23 @@ function startWsServer(host, wsPort) {
       if (msg.type === MSG_TYPES.REGISTER) {
         const res = await authService.register(msg.username, msg.password);
         if (!res.ok) return sendFn(buildMessage(MSG_TYPES.ERROR, { message: res.error }));
+        chatService.registerClient(msg.username, sendFn);
+        clientName = msg.username;
+        chatService.broadcastSystem(MSG_TYPES.SERVER_NOTIFY_JOIN, { username: clientName, message: `${clientName} a rejoint le chat` }, clientName);
         return sendFn(buildMessage(MSG_TYPES.AUTH_OK, {
           action: 'register',
-          message: `Compte '${msg.username}' créé. Connectez-vous avec login;${msg.username};pass`
+          username: clientName,
+          message: `Compte '${clientName}' créé et connecté !`
         }));
       }
 
       if (msg.type === MSG_TYPES.LOGIN) {
         const res = await authService.login(msg.username, msg.password);
         if (!res.ok) return sendFn(buildMessage(MSG_TYPES.ERROR, { message: res.error }));
-        const reg = chatService.registerClient(msg.username, sendFn);
-        if (!reg.ok) return sendFn(buildMessage(MSG_TYPES.ERROR, { message: reg.error }));
+        chatService.registerClient(msg.username, sendFn);
         clientName = msg.username;
         debug('Client WS authentifié: %s', clientName);
+        chatService.broadcastSystem(MSG_TYPES.SERVER_NOTIFY_JOIN, { username: clientName, message: `${clientName} est en ligne` }, clientName);
         return sendFn(buildMessage(MSG_TYPES.AUTH_OK, {
           action: 'login',
           username: clientName,
@@ -75,7 +79,10 @@ function startWsServer(host, wsPort) {
         case MSG_TYPES.GROUP_BROADCAST: await groupService.broadcastGroup(clientName, msg.group, msg.message); break;
         case MSG_TYPES.GROUP_MESSAGES: await groupService.getMessages(clientName, msg.group); break;
         case MSG_TYPES.GROUP_LEAVE: await groupService.leaveGroup(clientName, msg.group); break;
-        case MSG_TYPES.GROUP_INVITE: await groupService.inviteUser(clientName, msg.group, msg.target); break;
+        case MSG_TYPES.GROUP_INVITE:
+          await groupService.inviteUser(clientName, msg.group, msg.target);
+          await groupService.listInvitations(msg.target);
+          break;
         case MSG_TYPES.INVITATIONS: await groupService.listInvitations(clientName); break;
         case MSG_TYPES.INVITE_ACCEPT: await groupService.respondInvitation(clientName, msg.group, true); break;
         case MSG_TYPES.INVITE_DECLINE: await groupService.respondInvitation(clientName, msg.group, false); break;
@@ -94,6 +101,7 @@ function startWsServer(host, wsPort) {
       if (clientName) {
         debug('Client WS déconnecté: %s', clientName);
         chatService.removeClient(clientName);
+        chatService.broadcastSystem(MSG_TYPES.SERVER_NOTIFY_LEAVE, { username: clientName, message: `${clientName} s'est déconnecté` }, clientName);
       }
     });
   });

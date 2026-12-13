@@ -231,6 +231,8 @@ function App() {
 
   // Le gestionnaire est lu via une ref : le socket n'est créé qu'une seule fois
   // et n'est plus recréé à chaque frappe ou à chaque connexion.
+  const userRef = useRef({ currentUser, isDemoMode });
+  useEffect(() => { userRef.current = { currentUser, isDemoMode }; });
   const handlerRef = useRef(handleChatEvent);
   useEffect(() => { handlerRef.current = handleChatEvent; });
 
@@ -267,9 +269,9 @@ function App() {
       setConnectionChecked(true);
     });
     socket.on("chat-event", (msg) => handlerRef.current(msg));
-    socket.on("server-notify-join", (msg) => { notify(msg?.message || "Un utilisateur a rejoint.", "info"); if (currentUser && !isDemoMode) emitCommand({ type: "list", sender: currentUser }); });
-    socket.on("server-notify-leave", (msg) => { notify(msg?.message || "Un utilisateur est parti.", "info"); if (currentUser && !isDemoMode) emitCommand({ type: "list", sender: currentUser }); });
-    socket.on("group-notify", (msg) => notify(`${msg?.group ? `${msg.group} · ` : ""}${msg?.message || "Notification de groupe"}`, "info"));
+    socket.on("server-notify-join", (msg) => { notify(msg?.message || "Un utilisateur a rejoint.", "info"); const u = userRef.current; if (u.currentUser && !u.isDemoMode) emitCommand({ type: "list", sender: u.currentUser }); });
+    socket.on("server-notify-leave", (msg) => { notify(msg?.message || "Un utilisateur est parti.", "info"); const u = userRef.current; if (u.currentUser && !u.isDemoMode) emitCommand({ type: "list", sender: u.currentUser }); });
+    socket.on("group-notify", (msg) => { notify(`${msg?.group ? `${msg.group} · ` : ""}${msg?.message || "Notification de groupe"}`, "info"); const u = userRef.current; if (u.currentUser && !u.isDemoMode) { emitCommand({ type: "invitations", sender: u.currentUser }); emitCommand({ type: "groups", sender: u.currentUser }); } });
     socket.on("error", (msg) => notify(msg?.message || "Erreur serveur.", "error"));
 
     return () => {
@@ -284,10 +286,15 @@ function App() {
 
   useEffect(() => {
     if (!currentUser || !connected || !socketAuthed || isDemoMode) return;
-    emitCommand({ type: "list", sender: currentUser });
-    emitCommand({ type: "groups", sender: currentUser });
-    emitCommand({ type: "invitations", sender: currentUser });
-  }, [currentUser, connected, socketAuthed, emitCommand]);
+    const syncAll = () => {
+      emitCommand({ type: "list", sender: currentUser });
+      emitCommand({ type: "groups", sender: currentUser });
+      emitCommand({ type: "invitations", sender: currentUser });
+    };
+    syncAll();
+    const timer = window.setInterval(syncAll, 5000);
+    return () => window.clearInterval(timer);
+  }, [currentUser, connected, socketAuthed, isDemoMode, emitCommand]);
 
   useEffect(() => {
     stickRef.current = true;
