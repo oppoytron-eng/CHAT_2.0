@@ -1,0 +1,94 @@
+/* Thème Connectly : valeurs estimées d'après la référence. Retirer l'import dans main.jsx pour annuler. */
+:root{
+  --ink:#1f1c1d; --ink-raised:#2c292a; --canvas:#e9d3c4;
+  --panel:#e3e9e7; --surface-raised:#eef2f1; --surface-hover:#eef2f1; --line:#d3dcd9;
+  --muted:#5d6361; --accent:#f08a6a; --accent-soft:#fbe4de;
+  --accent-gradient:linear-gradient(100deg,#f6a45f,#ee86a0 55%,#bd92e6);
+  --radius-panel:30px; --radius-lg:24px;
+}
+/* Fond chaud, visible si la vidéo ne charge pas */
+.ambient-bg{background:linear-gradient(135deg,#dca29b 0%,#ebbd90 50%,#d3c593 100%)}
+#root{border:0}
+
+/* Boutons ronds et onglets */
+.topbar .icon-button{background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.sidebar-tabs{background:var(--ink)}
+.sidebar-tabs button,.sidebar-tabs button:hover{color:#fff}
+.sidebar-tabs button.active{color:var(--ink);background:var(--accent-gradient)}
+.tab-count,.bell-dot{background:var(--accent-gradient);color:var(--ink)}
+
+/* Cartes de groupes */
+.group-discovery-card{border-radius:24px}
+.group-cover-tone-0,.group-cover-tone-1,.group-cover-tone-2,.group-cover-tone-3{background:linear-gradient(120deg,#f3c6a5,#eec0cc 60%,#d8c6ee)}
+.group-cover-global{background:var(--ink)}
+.group-discovery-card.is-active{background:var(--ink);box-shadow:0 8px 22px rgba(31,28,29,.22)}
+.is-active .group-card-title,.is-active .group-card-title-row{color:#fff}
+.is-active .group-card-type,.is-active .group-card-meta{color:#bdb8b9}
+.nav-item.selected{background:var(--ink);color:#fff}
+.nav-item.selected small,.nav-item.selected span:not(.avatar):not(.nav-icon){color:inherit}
+
+/* Discussion */
+.chat-header{border-radius:var(--radius-panel)}
+.chat-header .details-toggle,.chat-header .back-button{border-radius:50%;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.message-bubble{border-color:transparent;background:#fbfcfc;border-radius:20px 20px 20px 6px}
+.own-message .message-bubble{background:var(--ink);border-radius:20px 20px 6px 20px}
+.composer{min-height:58px;background:#eef2f1;border-color:#fff}
+.send-button{width:46px;height:46px}
+.send-button:disabled{background:var(--ink);color:#fff;opacity:.45}
+
+/* Connexion */
+.primary-button{background:var(--ink)}
+.auth-card{border-radius:36px;background:var(--panel)}
+
+@media (max-width:699px){.chat-header{border-radius:0 0 30px 30px}}
+
+/* Accueil après connexion : la liste seule, puis la discussion au clic */
+.app-shell.at-home .topbar,.app-shell.at-home .chat-panel,.app-shell.at-home .details-panel{display:none}
+.app-shell.at-home .workspace{grid-template-columns:minmax(0,440px);justify-content:center;padding:12px}
+.app-shell.at-home .sidebar{display:flex;position:static;width:100%;height:100%}
+
+/* Accueil version web : pleine largeur, cartes en grille */
+.app-shell.at-home .workspace{grid-template-columns:minmax(0,1200px);padding:24px}
+.app-shell.at-home .sidebar{padding:24px 28px 14px}
+.app-shell.at-home .sidebar-heading h1{font-size:28px}
+.app-shell.at-home .sidebar-tabs{width:min(100%,440px)}
+.app-shell.at-home .group-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.app-shell.at-home .group-empty-note{grid-column:1/-1}
+.app-shell.at-home .group-discovery-card.is-active{background:#fff;box-shadow:0 2px 10px rgba(31,31,35,.04)}
+.app-shell.at-home .is-active .group-card-title{color:var(--ink)}
+.app-shell.at-home .is-active .group-card-title-row{color:#9b4c1c}
+.app-shell.at-home .is-active .group-card-type,.app-shell.at-home .is-active .group-card-meta{color:var(--muted)}
+.app-shell.at-home .person-item,.app-shell.at-home .invitation-card{max-width:560px}
+
+/* Navigation d'accueil et nouvelles pages */
+.home-nav{display:flex;gap:6px;align-self:center;margin:16px 12px 0;padding:6px;border-radius:999px;background:var(--ink)}
+.home-nav button{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:600;font-size:14px}
+.home-nav button.active{background:var(--accent-gradient);color:var(--ink)}
+.app-shell.on-page .workspace{display:none}
+.home-page{flex:1;min-height:0;overflow-y:auto;width:min(720px,calc(100% - 24px));margin:16px auto;padding:28px;border-radius:30px;background:var(--panel)}
+.home-page h1{margin:0 0 18px;font-size:26px;color:var(--ink)}
+.home-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:16px 18px;border-radius:22px;background:#fff}
+.home-row div{display:flex;flex-direction:column;margin-right:auto}
+.muted,.home-row span{color:var(--muted);font-size:13px}
+.profile-hero{text-align:center;padding:24px;border-radius:24px;background:var(--ink);color:#fff}
+.profile-hero span{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--accent-gradient);color:var(--ink);font-size:32px;font-weight:700}
+.home-page .profile-hero h1{margin:10px 0 0;color:#fff}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.profile-stats p{margin:0;padding:14px;border-radius:20px;background:#fff;text-align:center;font-size:13px}
+.profile-stats strong{display:block;font-size:22px}
+.home-field{display:flex;flex-direction:column;gap:8px;font-weight:600}
+.home-field textarea{padding:14px;border:1px solid var(--line);border-radius:18px;resize:vertical;font-weight:400}
+.topbar .brand{cursor:pointer}
+html.large-text .app-shell{zoom:1.12;height:calc(100dvh / 1.12)}
+html.calm *{animation:none!important;transition:none!important}
+@media (max-width:699px){.home-nav button{padding:0 12px}.home-nav span{display:none}.home-page{padding:18px}}
+
+/* Accueil : remplir toute la fenêtre */
+.app-shell.at-home .workspace{grid-template-columns:minmax(0,1fr);padding:16px 24px 24px}
+.app-shell.at-home .group-gallery{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.app-shell.at-home .group-card-cover{min-height:104px}
+.app-shell.at-home .group-card-title{font-size:19px}
+.app-shell.at-home .group-card-type,.app-shell.at-home .group-card-meta{font-size:14px}
+.app-shell.at-home .sidebar-heading h1{font-size:34px}
+.home-page{width:calc(100% - 48px);margin:16px 24px 24px;padding:32px;align-self:stretch}
+.home-page>*{max-width:960px;margin-left:auto;margin-right:auto}

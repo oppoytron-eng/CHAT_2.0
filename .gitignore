@@ -1,0 +1,6 @@
+*
+!CHAT_SOCIAL_MEDIA/
+!CHAT_SOCIAL_MEDIA/**
+!chat-project/
+!chat-project/**
+!.gitignore
