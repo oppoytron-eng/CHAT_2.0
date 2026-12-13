@@ -51,7 +51,8 @@ class ChatService {
     senderSend(buildMessage(MSG_TYPES.HISTORY_RES, { withUser: otherUser, messages: rows }));
   }
 
-  broadcastMessage(sender, message) {
+  async broadcastMessage(sender, message) {
+    await dbAsync.run("INSERT INTO messages (sender, target, content, is_group) VALUES (?, ?, ?, 1)", [sender, "Global", message]);
     const payload = buildMessage(MSG_TYPES.BROADCAST, { sender, message });
     for (const [name, sendFn] of this.clients.entries()) {
       if (name !== sender) sendFn(payload);

@@ -64,6 +64,7 @@ function App() {
   const historyTimerRef = useRef(null);
   const followRef = useRef(false);
   const [connected, setConnected] = useState(false);
+  const [socketAuthed, setSocketAuthed] = useState(false);
   const [connectionChecked, setConnectionChecked] = useState(false);
   const savedSession = (() => {
     try { return JSON.parse(localStorage.getItem("chat_session") || "null"); } catch { return null; }
@@ -146,6 +147,7 @@ function App() {
           if (authForm.password) {
             try { localStorage.setItem("chat_session", JSON.stringify({ username, password: authForm.password, isDemoMode: false })); } catch {}
           }
+          setSocketAuthed(true);
           setCurrentUser(username);
           setAuthError("");
         }
@@ -256,6 +258,7 @@ function App() {
     });
     socket.on("disconnect", () => {
       setConnected(false);
+      setSocketAuthed(false);
       setConnectionChecked(true);
       notify("Serveur indisponible. Mode démo hors-ligne activé.", "info");
     });
@@ -280,11 +283,11 @@ function App() {
   }, [notify]);
 
   useEffect(() => {
-    if (!currentUser || !connected || isDemoMode) return;
+    if (!currentUser || !connected || !socketAuthed || isDemoMode) return;
     emitCommand({ type: "list", sender: currentUser });
     emitCommand({ type: "groups", sender: currentUser });
     emitCommand({ type: "invitations", sender: currentUser });
-  }, [currentUser, connected, emitCommand]);
+  }, [currentUser, connected, socketAuthed, emitCommand]);
 
   useEffect(() => {
     stickRef.current = true;
@@ -320,7 +323,7 @@ function App() {
   };
 
   useEffect(() => {
-    if (!currentUser || !connected || isDemoMode) return;
+    if (!currentUser || !connected || !socketAuthed || isDemoMode) return;
     setHistoryLoading(true);
     window.clearTimeout(historyTimerRef.current);
     historyTimerRef.current = window.setTimeout(() => setHistoryLoading(false), 2500);
@@ -331,7 +334,7 @@ function App() {
     } else {
       emitCommand({ type: "history", sender: currentUser, withUser: activeChat.name });
     }
-  }, [activeChat, currentUser, connected, emitCommand]);
+  }, [activeChat, currentUser, connected, socketAuthed, emitCommand]);
 
   const enterDemo = (username) => {
     const cleanName = (typeof username === "string" ? username : "").trim() || "Alex";
@@ -498,7 +501,7 @@ function App() {
     setHomePage("messages");
     if (connected && !isDemoMode) emitCommand({ type: "quit", sender: currentUser });
     setIsDemoMode(false);
-    { try { localStorage.removeItem("chat_session"); } catch {} setCurrentUser(""); }
+    { try { localStorage.removeItem("chat_session"); } catch {} setSocketAuthed(false); setCurrentUser(""); }
     setMessageInput("");
     notify("Session terminée.", "info");
   };

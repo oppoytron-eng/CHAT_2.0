@@ -16,7 +16,7 @@ let db = null;
 let dbAsync;
 
 if (process.env.TURSO_DATABASE_URL) {
-  const httpUrl = process.env.TURSO_DATABASE_URL.trim().replace(/^libsql:\/\//, "https://") + "/v2/pipeline";
+  const httpUrl = process.env.TURSO_DATABASE_URL.trim().replace(/\/+$/, "").replace(/^libsql:\/\//, "https://") + "/v2/pipeline";
   const authToken = (process.env.TURSO_AUTH_TOKEN || "").trim();
 
   const toArg = (v) => {

@@ -95,6 +95,13 @@ class GroupService {
   }
 
   async getMessages(user, groupName) {
+    if (groupName === "Global") {
+      const rows = await dbAsync.all(
+        "SELECT sender, content AS message, created_at AS time FROM messages WHERE is_group = 1 AND target = ? ORDER BY id ASC",
+        ["Global"]
+      );
+      return this.sendToUser(user, buildMessage(MSG_TYPES.GROUP_MESSAGES_RES, { group: "Global", messages: rows }));
+    }
     const group = await dbAsync.get('SELECT * FROM groups WHERE name = ?', [groupName]);
     if (!group) return this.sendToUser(user, buildMessage(MSG_TYPES.ERROR, { message: `Groupe '${groupName}' introuvable` }));
     const member = await dbAsync.get('SELECT 1 FROM group_members WHERE group_name = ? AND username = ?', [groupName, user]);
