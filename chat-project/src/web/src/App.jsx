@@ -65,12 +65,15 @@ function App() {
   const followRef = useRef(false);
   const [connected, setConnected] = useState(false);
   const [connectionChecked, setConnectionChecked] = useState(false);
-  const [currentUser, setCurrentUser] = useState("");
+  const savedSession = (() => {
+    try { return JSON.parse(localStorage.getItem("chat_session") || "null"); } catch { return null; }
+  })();
+  const [currentUser, setCurrentUser] = useState(savedSession?.username || "");
   const [authMode, setAuthMode] = useState("login");
-  const [authForm, setAuthForm] = useState({ username: "", password: "" });
+  const [authForm, setAuthForm] = useState({ username: savedSession?.username || "", password: "" });
   const [authError, setAuthError] = useState("");
   const [activeTab, setActiveTab] = useState("groups");
-  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [isDemoMode, setIsDemoMode] = useState(Boolean(savedSession?.isDemoMode));
   const [activeChat, setActiveChat] = useState({ type: "group", name: "Global" });
   const [messageInput, setMessageInput] = useState("");
   const [search, setSearch] = useState("");
@@ -134,11 +137,17 @@ function App() {
         setAuthPending(false);
         if (msg.action === "login" || msg.action === "register") {
           const username = msg.username || authForm.username.trim();
-          setIsDemoMode(false); setUsers([]); setGroups([]); setInvitations([]); setMessagesByChat({}); setMembers([]); setAuditStates([]);
-          setActiveChat({ type: "group", name: "Global" });
+          const isAutoRelogin = currentUser === username && !isDemoMode;
+          if (!isAutoRelogin) {
+            setIsDemoMode(false); setUsers([]); setGroups([]); setInvitations([]); setMessagesByChat({}); setMembers([]); setAuditStates([]);
+            setActiveChat({ type: "group", name: "Global" });
+            notify(msg.action === "register" ? "Compte créé avec succès." : "Connexion réussie.", "success");
+          }
+          if (authForm.password) {
+            try { localStorage.setItem("chat_session", JSON.stringify({ username, password: authForm.password, isDemoMode: false })); } catch {}
+          }
           setCurrentUser(username);
           setAuthError("");
-          notify(msg.action === "register" ? "Compte créé avec succès." : "Connexion réussie.", "success");
         }
         break;
       case "error":
@@ -236,6 +245,13 @@ function App() {
     socket.on("connect", () => {
       setConnected(true);
       setConnectionChecked(true);
+      try {
+        const s = JSON.parse(localStorage.getItem("chat_session") || "null");
+        if (s && !s.isDemoMode && s.username && s.password) {
+          socket.emit("chat-command", { type: "login", username: s.username, password: s.password });
+          return;
+        }
+      } catch {}
       notify("Connecté au serveur.", "success");
     });
     socket.on("disconnect", () => {
@@ -325,6 +341,7 @@ function App() {
     setMessagesByChat(initialDemoChats);
     setMembers(["Alex", "Sarah", "Noah", "Emma", "Lucas", "Mia"]);
     setAuditStates([{ event: "Alex a créé le groupe", time: new Date().toISOString() }, { event: "Sarah a rejoint le groupe", time: new Date().toISOString() }]);
+    try { localStorage.setItem("chat_session", JSON.stringify({ username: cleanName, isDemoMode: true })); } catch {}
     setCurrentUser(cleanName); setAuthError("");
     notify("Mode démo vivant activé : profils, posts et discussions en direct.", "info");
   };
@@ -481,7 +498,7 @@ function App() {
     setHomePage("messages");
     if (connected && !isDemoMode) emitCommand({ type: "quit", sender: currentUser });
     setIsDemoMode(false);
-    setCurrentUser("");
+    { try { localStorage.removeItem("chat_session"); } catch {} setCurrentUser(""); }
     setMessageInput("");
     notify("Session terminée.", "info");
   };
